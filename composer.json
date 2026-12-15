@@ -3,7 +3,6 @@
   "description": "Corporate manufacturing and export website for Mamta Enterprises, Noida, India.",
   "type": "project",
   "require": {
-    "php": ">=8.0",
-    "phpmailer/phpmailer": "^6.9"
+    "phpmailer/phpmailer": "^6.8"
   }
 }

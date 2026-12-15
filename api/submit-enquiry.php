@@ -28,13 +28,24 @@ function respond(int $statusCode, array $payload): void
     exit;
 }
 
+function str_len_utf8(string $s): int
+{
+    return function_exists('mb_strlen') ? mb_strlen($s, 'UTF-8') : strlen($s);
+}
+
+function str_sub_utf8(string $s, int $start, int $length): string
+{
+    return function_exists('mb_substr') ? mb_substr($s, $start, $length, 'UTF-8') : substr($s, $start, $length);
+}
+
 function clean_single_line(?string $val, int $maxLen = 200): string
 {
     $s = trim((string) $val);
     // Strip CR, LF, NUL to prevent header injection
     $s = str_replace(["\r", "\n", "\0"], ' ', $s);
-    $s = preg_replace('/\s+/', ' ', $s) ?? '';
-    return mb_substr($s, 0, $maxLen, 'UTF-8');
+    $s = preg_replace('/\s+/', ' ', $s);
+    $s = is_string($s) ? $s : '';
+    return str_sub_utf8($s, 0, $maxLen);
 }
 
 function clean_multiline(?string $val, int $maxLen = 3000): string
@@ -42,7 +53,7 @@ function clean_multiline(?string $val, int $maxLen = 3000): string
     $s = trim((string) $val);
     $s = str_replace("\0", '', $s);
     $s = str_replace(["\r\n", "\r"], "\n", $s);
-    return mb_substr($s, 0, $maxLen, 'UTF-8');
+    return str_sub_utf8($s, 0, $maxLen);
 }
 
 function escape_html(string $val): string
@@ -142,7 +153,9 @@ $hits = [];
 if (is_file($rateFile)) {
     $decoded = json_decode((string) @file_get_contents($rateFile), true);
     if (is_array($decoded)) {
-        $hits = array_values(array_filter($decoded, static fn($ts) => is_int($ts) && ($now - $ts) < $window));
+        $hits = array_values(array_filter($decoded, function ($ts) use ($now, $window) {
+            return is_int($ts) && ($now - $ts) < $window;
+        }));
     }
 }
 
@@ -169,20 +182,21 @@ $allowedCategories = ["Women's Wear", "Men's Wear", "Kids' Wear", 'Knits', 'Othe
 // 6. Strict server-side validation
 $fieldErrors = [];
 
-if (mb_strlen($fullName, 'UTF-8') < 2) {
+if (str_len_utf8($fullName) < 2) {
     $fieldErrors['enq-name'] = 'Please enter your full name (at least 2 characters).';
 }
-if (mb_strlen($company, 'UTF-8') < 2) {
+if (str_len_utf8($company) < 2) {
     $fieldErrors['enq-company'] = 'Please enter your company or brand name.';
 }
 if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false || preg_match('/[\r\n]/', $email)) {
     $fieldErrors['enq-email'] = 'Please provide a valid business email address.';
 }
-$digitsOnly = preg_replace('/[^0-9]/', '', $phone) ?? '';
+$digitsOnly = preg_replace('/[^0-9]/', '', $phone);
+$digitsOnly = is_string($digitsOnly) ? $digitsOnly : '';
 if (strlen($digitsOnly) < 7 || strlen($digitsOnly) > 16) {
     $fieldErrors['enq-phone'] = 'Please enter a valid phone number.';
 }
-if (mb_strlen($country, 'UTF-8') < 2) {
+if (str_len_utf8($country) < 2) {
     $fieldErrors['enq-country'] = 'Please enter your country.';
 }
 if (!in_array($productCategory, $allowedCategories, true)) {
@@ -191,7 +205,7 @@ if (!in_array($productCategory, $allowedCategories, true)) {
 if ($orderQuantity === '') {
     $fieldErrors['enq-quantity'] = 'Please select an estimated order quantity.';
 }
-if (mb_strlen($message, 'UTF-8') < 10) {
+if (str_len_utf8($message) < 10) {
     $fieldErrors['enq-message'] = 'Please share at least 10 characters detailing your garment requirements.';
 }
 

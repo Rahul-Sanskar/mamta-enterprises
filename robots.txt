@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /config/
+Disallow: /storage/
+Disallow: /vendor/
+Disallow: /hts-cache/
+Disallow: /www.hypxwholesale.com/
+
+Sitemap: /sitemap.xml

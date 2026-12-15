@@ -1,0 +1,18 @@
+# Mamta Enterprises — Apache Security & Protection Rules
+Options -Indexes
+
+# Block public access to config files, storage, environment files, and Composer metadata
+<FilesMatch "^(\.env|composer\.(json|lock)|mail\.config(\.example)?\.php)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|storage|vendor)/ - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

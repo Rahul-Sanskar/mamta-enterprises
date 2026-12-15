@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collections | Mamta Enterprises — Women's, Men's, Kids' &amp; Knits Catalogue</title>
+  <meta name="description" content="Explore Mamta Enterprises' 50-style garment catalogue: Women's Rayon Cord Sets, Printed Long Dresses, Cotton Slub Night Suits, Kids' Wear, Men's Wear, and Cotton Terry, Fleece &amp; Waffle Knits." />
+  <link rel="canonical" href="collections.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Product Collections — Mamta Enterprises Garment Catalogue" />
+  <meta property="og:description" content="Actual catalogue imagery across Women's Wear, Men's Wear, Kids' Wear, and Knits Collection manufactured in Noida, India." />
+  <meta property="og:image" content="assets/images/collections/women/coord-pink-halter.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="scroll-hairline" id="scroll-hairline" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-bar">
+      <a href="index.html" class="wordmark" aria-label="Mamta Enterprises Home">
+        <span class="wordmark-main">Mamta Enterprises</span>
+        <span class="wordmark-sub">Manufacturers &amp; Export House</span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="manufacturing.html">Manufacturing</a></li>
+          <li><a href="quality.html">Quality</a></li>
+          <li><a href="collections.html" class="active">Collections</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-right">
+        <a href="contact.html" class="btn btn-primary btn-sm">
+          Partner With Us
+          <span class="nav-brief-badge" data-brief-count style="display: none;">0</span>
+        </a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle Navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="page-banner-grid" aria-hidden="true"></div>
+      <div class="page-banner-watermark" data-scroll-x="-0.45" aria-hidden="true">CATALOGUE</div>
+      <div class="container page-banner-inner">
+        <div>
+          <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            <span>/</span>
+            <span>Collections</span>
+          </div>
+          <h1 class="display-xl">Our Garment <em>Collections</em>.</h1>
+        </div>
+        <p class="page-banner-lead">
+          Actual production garments across Women’s Wear, Men’s Wear, Kids’ Wear, and our Knits
+          Collection. Select any style to inspect fabric specifications or attach it to a bulk
+          manufacturing enquiry.
+        </p>
+      </div>
+    </section>
+
+    <!-- Scroll-Linked Fabric Capabilities Ticker -->
+    <div class="scroll-ribbon" aria-hidden="true">
+      <div class="scroll-ribbon-track" data-scroll-x="0.7">
+        <span class="scroll-ribbon-text">Cord Sets – Rayon</span>
+        <span class="scroll-ribbon-text">Long Dresses – Rayon Printed</span>
+        <span class="scroll-ribbon-text">Night Suits – Cotton Slub</span>
+        <span class="scroll-ribbon-text">100% Cotton Terry</span>
+        <span class="scroll-ribbon-text">Cotton PK / Cotton Rib</span>
+        <span class="scroll-ribbon-text">Cotton Rib 1x1 + Y/D Jersey</span>
+        <span class="scroll-ribbon-text">Cotton Slub Jersey + Rib</span>
+        <span class="scroll-ribbon-text">Cotton Fleece + B 1x1</span>
+        <span class="scroll-ribbon-text">Cotton Grey Melange</span>
+        <span class="scroll-ribbon-text">Enzyme-Washed Cotton Rib</span>
+      </div>
+    </div>
+
+    <!-- UNIFIED 50-STYLE CATALOGUE WITH GRID / 3D RUNWAY VIEW SWITCHER (ZERO DUPLICATE DISPLAY) -->
+    <section class="section section--white" id="catalogue">
+      <div class="container">
+        <div class="catalogue-toolbar reveal">
+          <div class="archive-tabs" role="tablist" aria-label="Collection Categories">
+            <button class="archive-tab active" data-category="all" type="button">All Collections (50)</button>
+            <button class="archive-tab" data-category="women" type="button">Women’s Wear (10)</button>
+            <button class="archive-tab" data-category="men" type="button">Men’s Wear (14)</button>
+            <button class="archive-tab" data-category="kids" type="button">Kids’ Wear (18)</button>
+            <button class="archive-tab" data-category="knits" type="button">Knits Collection (8)</button>
+          </div>
+
+          <div class="view-switcher" role="group" aria-label="Catalogue View Mode">
+            <button class="view-btn active" id="view-grid-btn" type="button">Grid View</button>
+            <button class="view-btn" id="view-runway-btn" type="button">3D Runway (Women’s)</button>
+          </div>
+        </div>
+
+        <!-- Grid Mode (Default) -->
+        <div class="archive-grid" id="archive-grid"></div>
+
+        <!-- 3D Runway Mode (Toggled cleanly — never duplicates Women's images simultaneously) -->
+        <div class="lookbook-panel" id="lookbook-panel">
+          <div class="lookbook-stage-wrap">
+            <div class="lookbook-track" id="lookbook-track"></div>
+          </div>
+          <div class="lookbook-controls">
+            <div class="lookbook-nav-btns">
+              <button class="icon-btn" id="lb-prev" type="button" aria-label="Previous look">&larr;</button>
+              <span class="lookbook-counter" id="lb-counter">01 / 10</span>
+              <button class="icon-btn" id="lb-next" type="button" aria-label="Next look">&rarr;</button>
+            </div>
+            <span class="section-note">Click the centered silhouette to inspect details &amp; enquire</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="container cta-band-inner reveal">
+        <div>
+          <span class="kicker">Custom Sampling &amp; Production</span>
+          <h2 class="display-lg">
+            Developing a custom <em>seasonal line</em>?
+          </h2>
+        </div>
+        <div class="cta-band-actions">
+          <a href="quality.html" class="btn btn-outline-light">Quality Assurance</a>
+          <a href="contact.html" class="btn btn-teal">Discuss Your Requirements &rarr;</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="wordmark">
+            <span class="wordmark-main">Mamta Enterprises</span>
+            <span class="wordmark-sub">Manufacturers &amp; Export House</span>
+          </a>
+          <p class="footer-desc">
+            Garment manufacturer and export house in Sector 63, Noida, India producing women’s,
+            men’s, kids’ and knitted garments with 100% in-house production capabilities.
+          </p>
+        </div>
+        <div>
+          <h3 class="footer-heading">Navigation</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="manufacturing.html">Manufacturing</a></li>
+            <li><a href="quality.html">Quality Assurance</a></li>
+            <li><a href="collections.html">Collections</a></li>
+            <li><a href="contact.html">Contact / Enquiry</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Collections</h3>
+          <ul class="footer-links">
+            <li><a href="collections.html?cat=women">Women’s Wear</a></li>
+            <li><a href="collections.html?cat=men">Men’s Wear</a></li>
+            <li><a href="collections.html?cat=kids">Kids’ Wear</a></li>
+            <li><a href="collections.html?cat=knits">Knits Collection</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Contact</h3>
+          <ul class="footer-contact-list">
+            <li><strong>Mamta Enterprises</strong></li>
+            <li>D-78, Sector 63, Noida – 201301</li>
+            <li>Uttar Pradesh, India</li>
+            <li>MD: Mamta Tyagi</li>
+            <li><a href="tel:+919457213893" style="color: var(--teal-dark); font-weight: 700;">+91 9457213893</a></li>
+            <li>GSTIN: 09AETPT6932P1Z7</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; Mamta Enterprises. All rights reserved.</span>
+        <span>Garment Manufacturer &amp; Export House &middot; Noida, Uttar Pradesh, India</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="brief-dock" id="brief-dock">
+    <span id="brief-dock-text">0 style references attached</span>
+    <a href="contact.html" class="btn btn-teal btn-sm">Proceed to Enquiry &rarr;</a>
+  </div>
+
+  <!-- 3D Style Specification Overlay -->
+  <div class="modal-overlay" id="style-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Close garment details">&times;</button>
+      <div class="modal-viewer" id="modal-viewer">
+        <div class="modal-3d-plate" id="modal-3d-plate"><img id="modal-img" src="" alt="" /></div>
+        <span class="modal-viewer-hint">Move cursor to inspect garment perspective</span>
+      </div>
+      <div class="modal-details">
+        <span class="kicker" id="modal-ref" style="margin-bottom: 0;">STYLE REF</span>
+        <h3 id="modal-title">Garment Style</h3>
+        <p id="modal-desc" style="font-size: 0.92rem; color: var(--muted); line-height: 1.68;"></p>
+        <div class="modal-specs">
+          <div class="modal-spec"><span>Collection</span><span id="modal-cat">Women’s Wear</span></div>
+          <div class="modal-spec"><span>Fabric</span><span id="modal-fabric">Rayon</span></div>
+          <div class="modal-spec"><span>Wash / Finish</span><span id="modal-wash">Soft Finish</span></div>
+          <div class="modal-spec"><span>Quality Standard</span><span>4-Point Fabric &middot; 2.5 AQL</span></div>
+        </div>
+        <div class="modal-cta-row">
+          <button class="btn btn-teal btn-sm" id="modal-enquire-btn" type="button">Enquire on This Style</button>
+          <button class="btn btn-outline btn-sm" id="modal-add-brief-btn" type="button">+ Add to Brief</button>
+          <button class="btn btn-outline btn-sm" id="modal-prev-btn" type="button">&larr;</button>
+          <button class="btn btn-outline btn-sm" id="modal-next-btn" type="button">&rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

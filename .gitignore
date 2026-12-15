@@ -1,0 +1,19 @@
+# Secrets, runtime files, and Composer vendor directory
+.env
+config/mail.config.php
+storage/
+vendor/
+
+# Legacy HTTrack mirror artifacts (not part of Mamta Enterprises website)
+www.hypxwholesale.com/
+hts-cache/
+cdn.sanity.io/
+img.youtube.com/
+www.googletagmanager.com/
+hts-log.txt
+backblue.gif
+fade.gif
+
+# Raw source files (already extracted and optimized into assets/images/)
+Mamta Enterprises.pdf
+mamta enterprises pics/

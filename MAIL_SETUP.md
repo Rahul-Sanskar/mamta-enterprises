@@ -6,15 +6,9 @@ No recipient mailbox (`MAIL_TO`) or SMTP password is hardcoded in this repositor
 
 ---
 
-## 1. Install PHPMailer via Composer (Recommended for SMTP)
+## 1. PHPMailer SMTP Engine (Pre-Bundled — No Composer Required)
 
-On your PHP 8.0+ server or local deployment environment:
-
-```bash
-composer install --no-dev --optimize-autoloader
-```
-
-This installs `phpmailer/phpmailer` into `/vendor/`, which `/api/submit-enquiry.php` automatically uses when `MAIL_HOST` is configured.
+Official **PHPMailer v6.9.3** (`Exception.php`, `PHPMailer.php`, `SMTP.php`) is pre-bundled inside `/api/lib/phpmailer/` (protected from direct HTTP access via `.htaccess`). No external `composer install` package downloads are needed on deployment.
 
 ---
 

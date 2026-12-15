@@ -294,13 +294,22 @@ $htmlBody = '<!DOCTYPE html><html><body style="margin:0;padding:24px;background:
     . '<p style="margin-top:20px;font-size:12px;color:#777777;">Reply directly to this email to respond to <strong>' . escape_html($fullName) . '</strong> (' . escape_html($email) . ').</p>'
     . '</div></div></body></html>';
 
-// 10. Deliver Email (Prefer PHPMailer SMTP via Composer; fallback to native mail())
+// 10. Deliver Email (Bundled official PHPMailer SMTP; fallback to native mail())
 $delivered = false;
 $deliveryError = '';
 
-$autoloadPath = dirname(__DIR__) . '/vendor/autoload.php';
-if (is_file($autoloadPath) && !empty($config['MAIL_HOST'])) {
-    require_once $autoloadPath;
+$bundledPhpMailer = __DIR__ . '/lib/phpmailer/PHPMailer.php';
+$autoloadPath     = dirname(__DIR__) . '/vendor/autoload.php';
+
+if (!empty($config['MAIL_HOST'])) {
+    if (is_file($bundledPhpMailer)) {
+        require_once __DIR__ . '/lib/phpmailer/Exception.php';
+        require_once __DIR__ . '/lib/phpmailer/PHPMailer.php';
+        require_once __DIR__ . '/lib/phpmailer/SMTP.php';
+    } elseif (is_file($autoloadPath)) {
+        require_once $autoloadPath;
+    }
+
     if (class_exists(\PHPMailer\PHPMailer\PHPMailer::class)) {
         try {
             $mailer = new \PHPMailer\PHPMailer\PHPMailer(true);

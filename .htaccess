@@ -8,7 +8,7 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^(config|storage|vendor)/ - [F,L]
+    RewriteRule ^(config|storage|vendor|api/lib)/ - [F,L]
 </IfModule>
 
 <IfModule mod_headers.c>

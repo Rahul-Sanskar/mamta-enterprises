@@ -1,69 +1,50 @@
-# Mamta Enterprises — PHP Enquiry Backend & SMTP Setup Guide
+# Mamta Enterprises — PHP Enquiry Email & Inbox Deliverability Guide
 
-The enquiry form on `contact.html` submits directly via `POST` to `/api/submit-enquiry.php` with session-bound CSRF tokens issued by `/api/csrf-token.php`.
-
-No recipient mailbox (`MAIL_TO`) or SMTP password is hardcoded in this repository. Complete the steps below before deploying to your PHP hosting server.
+Enquiry submissions from `contact.html` are sent to **`info@mamtaenterprisess.com`** via `/api/submit-enquiry.php` using bundled official **PHPMailer v6.9.3** (`/api/lib/phpmailer/`).
 
 ---
 
-## 1. PHPMailer SMTP Engine (Pre-Bundled — No Composer Required)
+## 1. Enable Authenticated SMTP (Essential to Avoid Spam)
 
-Official **PHPMailer v6.9.3** (`Exception.php`, `PHPMailer.php`, `SMTP.php`) is pre-bundled inside `/api/lib/phpmailer/` (protected from direct HTTP access via `.htaccess`). No external `composer install` package downloads are needed on deployment.
+By default, unauthenticated PHP `mail()` frequently triggers spam filters. Always authenticate using SMTP credentials for **`info@mamtaenterprisess.com`** via **either** method below:
 
----
+### Option A — Hosting Environment Variables (Recommended)
+Add these variables in your hosting panel (Hostinger / cPanel / Cloud):
 
-## 2. Configure Recipient Mailbox (`MAIL_TO`) & SMTP Credentials
-
-Choose **one** of the following secure configuration methods:
-
-### Option A — Config File Outside Public Web Root (Most Secure)
-Copy `config/mail.config.example.php` to one directory **above** your public web root (`public_html` or `www`), named `mamta-mail-config.php`:
-
-```php
-<?php
-return [
-    'MAIL_HOST'       => 'smtp.yourdomain.com',
-    'MAIL_PORT'       => 587,
-    'MAIL_USERNAME'   => 'enquiries@yourdomain.com',
-    'MAIL_PASSWORD'   => 'YOUR_SMTP_APP_PASSWORD',
-    'MAIL_FROM'       => 'enquiries@yourdomain.com',
-    'MAIL_TO'         => 'recipient@yourdomain.com',
-    'MAIL_ENCRYPTION' => 'tls', // 'tls' (587) or 'ssl' (465)
-];
+```env
+MAIL_HOST=smtp.hostinger.com
+MAIL_PORT=465
+MAIL_USERNAME=info@mamtaenterprisess.com
+MAIL_PASSWORD=YOUR_MAILBOX_PASSWORD
+MAIL_FROM=info@mamtaenterprisess.com
+MAIL_TO=info@mamtaenterprisess.com
+MAIL_ENCRYPTION=ssl
 ```
+*(If you use Google Workspace, Zoho Mail, or Microsoft 365 instead of Hostinger Mail, replace `MAIL_HOST`, `MAIL_PORT`, and `MAIL_ENCRYPTION` accordingly.)*
 
-### Option B — Server Environment Variables
-Set the following environment variables in cPanel / Apache / Nginx / hosting dashboard (see `.env.example`):
-
-- `MAIL_HOST`
-- `MAIL_PORT`
-- `MAIL_USERNAME`
-- `MAIL_PASSWORD`
-- `MAIL_FROM`
-- `MAIL_TO` *(required)*
-- `MAIL_ENCRYPTION` (`tls` or `ssl`)
-
-### Option C — Protected Local Config File
-Copy `config/mail.config.example.php` to `config/mail.config.php`. The included `.htaccess` blocks HTTP access to `/config/`, `/storage/`, `/vendor/`, and `.env` on Apache. If running Nginx, add equivalent `location ~ ^/(config|storage|vendor)/ { deny all; }` rules.
+### Option B — Protected Config File Outside Public Web Root
+Copy `config/mail.config.example.php` to `../mamta-mail-config.php` (one level above `public_html`) or `config/mail.config.php` (blocked by `.htaccess`) and enter your `MAIL_PASSWORD`.
 
 ---
 
-## 3. Built-In Security Protections
+## 2. Anti-Spam & Inbox Placement Safeguards Already Built Into PHP
 
-- **POST-only endpoint** (`405` on GET/PUT/DELETE)
-- **CSRF protection** via `/api/csrf-token.php` + `hash_equals()` verification + token rotation on success
-- **Honeypot anti-spam trap** (`website` hidden field)
-- **IP-based rate limiting** (5 enquiries per 15 minutes per IP stored in `/storage/rate_limit/`)
-- **Duplicate submission protection** (3-minute fingerprint window preventing accidental double-sends)
-- **Strict server-side validation** & **email header-injection sanitization** (`\r`, `\n`, `\0` stripped)
-- **Validated `Reply-To`** set to the customer's verified email address
+`/api/submit-enquiry.php` implements every header-level deliverability best practice:
+- **Strict Domain Alignment (`From` & `Return-Path`)**: Always sends *from* `info@mamtaenterprisess.com` (`$mailer->Sender` + `-f` envelope parameter) so SPF & DMARC alignment pass. The buyer's email is placed strictly in `Reply-To` (never spoofed in `From`).
+- **Custom Domain `Message-ID` & Clean `Date` Header**: Generates `<enquiry-...@mamtaenterprisess.com>` and suppresses generic PHP mailer fingerprints (`X-Mailer`).
+- **Balanced `multipart/alternative` MIME**: Sends clean `quoted-printable` plain-text alongside semantic HTML with zero spam-trigger keywords or external image trackers.
 
 ---
 
-## 4. Testing Before Going Live
+## 3. Required DNS Records for `mamtaenterprisess.com` (Guarantees Primary Inbox)
 
-1. Upload the project to a PHP 8.0+ host (or run locally with `php -S localhost:8080`).
-2. Visit `/contact.html` and verify `/api/csrf-token.php` returns HTTP 200 `{ "ok": true, "token": "..." }`.
-3. Submit an empty form to verify inline validation + HTTP `422` server validation.
-4. Submit a complete test enquiry and verify the formatted HTML + plain-text email arrives in `MAIL_TO` with the customer's email set as `Reply-To`.
-5. Update `sitemap.xml` and `<link rel="canonical">` URLs to your final production domain (e.g., `https://www.mamtaenterprises.com/...`).
+Verify these 3 TXT records exist in your DNS zone for **`mamtaenterprisess.com`**:
+
+1. **SPF Record** (`TXT` on `@`):
+   - Example for Hostinger Mail: `v=spf1 include:_spf.mail.hostinger.com ~all`
+   - *(Use your email provider's exact SPF include if not on Hostinger.)*
+2. **DKIM Record**: Enable DKIM signing inside your email control panel (Hostinger / cPanel / Zoho / Google) and ensure the DKIM CNAME/TXT keys are published in DNS.
+3. **DMARC Record** (`TXT` on `_dmarc`):
+   - `v=DMARC1; p=quarantine; rua=mailto:info@mamtaenterprisess.com; adkim=r; aspf=r;`
+
+Once SMTP credentials + SPF/DKIM/DMARC are active, submit a test enquiry on `/contact.html` and verify it lands directly in the primary inbox of `info@mamtaenterprisess.com` with `SPF: PASS`, `DKIM: PASS`, and `DMARC: PASS` in the message headers.

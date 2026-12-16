@@ -68,8 +68,8 @@ function load_mail_config(): array
         'MAIL_PORT'       => (int) (getenv('MAIL_PORT') ?: 587),
         'MAIL_USERNAME'   => getenv('MAIL_USERNAME') ?: '',
         'MAIL_PASSWORD'   => getenv('MAIL_PASSWORD') ?: '',
-        'MAIL_FROM'       => getenv('MAIL_FROM') ?: '',
-        'MAIL_TO'         => getenv('MAIL_TO') ?: '',
+        'MAIL_FROM'       => getenv('MAIL_FROM') ?: 'info@mamtaenterprisess.com',
+        'MAIL_TO'         => getenv('MAIL_TO') ?: 'info@mamtaenterprisess.com',
         'MAIL_ENCRYPTION' => getenv('MAIL_ENCRYPTION') ?: 'tls',
     ];
 
@@ -242,12 +242,12 @@ if ($mailFrom === '' || filter_var($mailFrom, FILTER_VALIDATE_EMAIL) === false) 
     $mailFrom = $mailTo;
 }
 
-// 9. Build formatted HTML & Plain-Text Email
+// 9. Build Deliverability-Optimized HTML & Plain-Text Email (Balanced MIME for Inbox Placement)
 $istTime = (new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata')))->format('d M Y, h:i A \I\S\T');
 $utcTime = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s \U\T\C');
 
-$subject = sprintf('New Garment Manufacturing Enquiry — %s (%s)', $company, $productCategory);
-$subject = clean_single_line($subject, 180);
+$subject = sprintf('Manufacturing Enquiry from %s — %s', $company, $productCategory);
+$subject = clean_single_line($subject, 160);
 
 $rows = [
     'Submitted At'             => $istTime . ' (' . $utcTime . ')',
@@ -264,7 +264,7 @@ if ($attachedStyles !== '') {
 }
 
 $tableRowsHtml = '';
-$plainLines    = ["NEW GARMENT MANUFACTURING ENQUIRY — MAMTA ENTERPRISES", str_repeat('=', 56), ''];
+$plainLines    = ['Manufacturing Enquiry — Mamta Enterprises', str_repeat('-', 44), ''];
 foreach ($rows as $label => $value) {
     $tableRowsHtml .= sprintf(
         '<tr><td style="padding:10px 14px;border-bottom:1px solid #e4e4df;font-weight:600;color:#202526;width:210px;background:#fafaf8;">%s</td><td style="padding:10px 14px;border-bottom:1px solid #e4e4df;color:#202526;">%s</td></tr>',
@@ -277,24 +277,32 @@ foreach ($rows as $label => $value) {
 $plainLines[] = '';
 $plainLines[] = 'Message / Requirements:';
 $plainLines[] = $message;
+$plainLines[] = '';
+$plainLines[] = 'Reply directly to this email to respond to ' . $fullName . ' (' . $email . ').';
 $plainBody    = implode("\r\n", $plainLines);
 
-$htmlBody = '<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#fafaf8;font-family:Arial,Helvetica,sans-serif;color:#202526;">'
+$htmlBody = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' . escape_html($subject) . '</title></head>'
+    . '<body style="margin:0;padding:24px;background:#fafaf8;font-family:Arial,Helvetica,sans-serif;color:#202526;">'
     . '<div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e4e4df;">'
-    . '<div style="padding:22px 26px;background:#105d69;color:#ffffff;">'
-    . '<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:0.85;">Mamta Enterprises &middot; Noida, India</div>'
-    . '<h1 style="margin:6px 0 0;font-size:22px;font-weight:600;">New Manufacturing Enquiry</h1>'
+    . '<div style="padding:20px 24px;background:#0e5a67;color:#ffffff;">'
+    . '<div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;opacity:0.9;">Mamta Enterprises &middot; Sector 63, Noida</div>'
+    . '<h1 style="margin:6px 0 0;font-size:20px;font-weight:600;">New Manufacturing Enquiry</h1>'
     . '</div>'
-    . '<div style="padding:24px 26px;">'
-    . '<table style="width:100%;border-collapse:collapse;font-size:14px;">' . $tableRowsHtml . '</table>'
-    . '<div style="margin-top:20px;padding:16px;background:#e8f4f6;border-left:3px solid #147f91;">'
-    . '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#105d69;margin-bottom:8px;">Message / Requirements</div>'
+    . '<div style="padding:24px;">'
+    . '<table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;">' . $tableRowsHtml . '</table>'
+    . '<div style="margin-top:20px;padding:16px;background:#eaf3f5;border-left:3px solid #147f91;">'
+    . '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#0e5a67;margin-bottom:8px;">Message / Requirements</div>'
     . '<div style="font-size:14px;line-height:1.65;color:#202526;">' . nl2br(escape_html($message)) . '</div>'
     . '</div>'
-    . '<p style="margin-top:20px;font-size:12px;color:#777777;">Reply directly to this email to respond to <strong>' . escape_html($fullName) . '</strong> (' . escape_html($email) . ').</p>'
+    . '<p style="margin-top:20px;font-size:12px;color:#6e7375;">Reply directly to this email to respond to <strong>' . escape_html($fullName) . '</strong> (' . escape_html($email) . ').</p>'
     . '</div></div></body></html>';
 
-// 10. Deliver Email (Bundled official PHPMailer SMTP; fallback to native mail())
+// Extract sending domain for Message-ID & Return-Path alignment (critical for SPF/DMARC inbox delivery)
+$fromParts  = explode('@', $mailFrom);
+$fromDomain = (count($fromParts) === 2 && $fromParts[1] !== '') ? $fromParts[1] : 'mamtaenterprisess.com';
+$messageId  = '<enquiry-' . bin2hex(random_bytes(12)) . '@' . $fromDomain . '>';
+
+// 10. Deliver Email (Bundled official PHPMailer SMTP preferred; SPF-aligned mail() fallback)
 $delivered = false;
 $deliveryError = '';
 
@@ -314,21 +322,29 @@ if (!empty($config['MAIL_HOST'])) {
         try {
             $mailer = new \PHPMailer\PHPMailer\PHPMailer(true);
             $mailer->isSMTP();
-            $mailer->Host       = (string) $config['MAIL_HOST'];
-            $mailer->Port       = (int) $config['MAIL_PORT'];
-            $mailer->SMTPAuth   = !empty($config['MAIL_USERNAME']);
-            $mailer->Username   = (string) $config['MAIL_USERNAME'];
-            $mailer->Password   = (string) $config['MAIL_PASSWORD'];
-            $enc                = strtolower((string) $config['MAIL_ENCRYPTION']);
+            $mailer->Host        = (string) $config['MAIL_HOST'];
+            $mailer->Port        = (int) $config['MAIL_PORT'];
+            $mailer->Timeout     = 15;
+            $mailer->SMTPAuth    = !empty($config['MAIL_USERNAME']);
+            $mailer->Username    = (string) $config['MAIL_USERNAME'];
+            $mailer->Password    = (string) $config['MAIL_PASSWORD'];
+            $mailer->SMTPAutoTLS = true;
+            $enc                 = strtolower((string) $config['MAIL_ENCRYPTION']);
             if ($enc === 'ssl') {
                 $mailer->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
             } elseif ($enc === 'tls' || $enc === 'starttls') {
                 $mailer->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
             }
-            $mailer->CharSet = 'UTF-8';
-            $mailer->setFrom($mailFrom, 'Mamta Enterprises Website');
+            $mailer->CharSet   = 'UTF-8';
+            $mailer->Encoding  = 'quoted-printable';
+            $mailer->XMailer   = ' '; // Avoid generic PHP mailer fingerprints
+            $mailer->Hostname  = $fromDomain;
+            $mailer->MessageID = $messageId;
+            $mailer->Sender    = $mailFrom; // Align Return-Path / Envelope-From with SPF domain
+            $mailer->setFrom($mailFrom, 'Mamta Enterprises Enquiries');
             $mailer->addAddress($mailTo, 'Mamta Enterprises');
             $mailer->addReplyTo($email, $fullName);
+            $mailer->addCustomHeader('Auto-Submitted', 'no');
             $mailer->isHTML(true);
             $mailer->Subject = $subject;
             $mailer->Body    = $htmlBody;
@@ -336,7 +352,7 @@ if (!empty($config['MAIL_HOST'])) {
             $mailer->send();
             $delivered = true;
         } catch (\Throwable $e) {
-            $deliveryError = 'SMTP delivery failed. Please check SMTP configuration.';
+            $deliveryError = 'SMTP delivery failed. Please verify MAIL_HOST, MAIL_PORT, MAIL_USERNAME, and MAIL_PASSWORD.';
         }
     }
 }
@@ -345,26 +361,31 @@ if (!$delivered && $deliveryError === '') {
     $boundary = 'ME_' . bin2hex(random_bytes(12));
     $headers  = [
         'MIME-Version: 1.0',
-        'From: Mamta Enterprises Website <' . $mailFrom . '>',
+        'Date: ' . gmdate('r'),
+        'Message-ID: ' . $messageId,
+        'From: Mamta Enterprises Enquiries <' . $mailFrom . '>',
+        'Return-Path: <' . $mailFrom . '>',
         'Reply-To: ' . $fullName . ' <' . $email . '>',
+        'Auto-Submitted: no',
         'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
-        'X-Mailer: MamtaEnterprises-PHP',
     ];
 
     $multipartBody = "--{$boundary}\r\n"
         . "Content-Type: text/plain; charset=UTF-8\r\n"
-        . "Content-Transfer-Encoding: 8bit\r\n\r\n"
-        . $plainBody . "\r\n\r\n"
+        . "Content-Transfer-Encoding: quoted-printable\r\n\r\n"
+        . quoted_printable_encode($plainBody) . "\r\n\r\n"
         . "--{$boundary}\r\n"
         . "Content-Type: text/html; charset=UTF-8\r\n"
-        . "Content-Transfer-Encoding: 8bit\r\n\r\n"
-        . $htmlBody . "\r\n\r\n"
+        . "Content-Transfer-Encoding: quoted-printable\r\n\r\n"
+        . quoted_printable_encode($htmlBody) . "\r\n\r\n"
         . "--{$boundary}--\r\n";
 
     $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-    $delivered = @mail($mailTo, $encodedSubject, $multipartBody, implode("\r\n", $headers));
+    // Pass -f envelope sender for Return-Path / SPF alignment on Linux mailers
+    $extraParams = filter_var($mailFrom, FILTER_VALIDATE_EMAIL) ? ('-f' . $mailFrom) : '';
+    $delivered   = @mail($mailTo, $encodedSubject, $multipartBody, implode("\r\n", $headers), $extraParams);
     if (!$delivered) {
-        $deliveryError = 'Server mail transport could not deliver the message. Configure SMTP credentials with PHPMailer (see MAIL_SETUP.md).';
+        $deliveryError = 'Server mail transport could not deliver the message. Configure authenticated SMTP credentials (see MAIL_SETUP.md).';
     }
 }
 

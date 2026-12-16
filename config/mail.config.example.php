@@ -2,20 +2,21 @@
 /**
  * Mamta Enterprises — Mail & SMTP Configuration Template
  *
- * SECURITY:
- * 1. Copy this file to ONE of the following locations before going live:
+ * For reliable INBOX placement (avoiding Spam):
+ * 1. Copy this file to ONE of the following locations:
  *    - RECOMMENDED (outside public web root): ../mamta-mail-config.php
  *    - OR inside protected config folder:     config/mail.config.php
- * 2. Fill in your actual SMTP credentials and verified recipient mailbox (MAIL_TO).
+ * 2. Enter your SMTP host and mailbox password for info@mamtaenterprisess.com.
+ *    (Hostinger Email: smtp.hostinger.com, Port 465 SSL or 587 TLS)
  * 3. NEVER commit mail.config.php or real passwords to Git.
  */
 
 return [
-    'MAIL_HOST'       => 'smtp.example.com',
-    'MAIL_PORT'       => 587,
-    'MAIL_USERNAME'   => '',
-    'MAIL_PASSWORD'   => '',
-    'MAIL_FROM'       => '',
-    'MAIL_TO'         => '', // REQUIRED: Verified Mamta Enterprises recipient mailbox
-    'MAIL_ENCRYPTION' => 'tls', // 'tls' (port 587) or 'ssl' (port 465)
+    'MAIL_HOST'       => 'smtp.hostinger.com', // Update to your email provider's SMTP host
+    'MAIL_PORT'       => 465,                  // 465 for 'ssl' or 587 for 'tls'
+    'MAIL_USERNAME'   => 'info@mamtaenterprisess.com',
+    'MAIL_PASSWORD'   => '',                   // Enter mailbox password / app password
+    'MAIL_FROM'       => 'info@mamtaenterprisess.com',
+    'MAIL_TO'         => 'info@mamtaenterprisess.com',
+    'MAIL_ENCRYPTION' => 'ssl',                // 'ssl' (port 465) or 'tls' (port 587)
 ];

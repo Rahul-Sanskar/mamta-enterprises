@@ -102,8 +102,8 @@
       kicker: 'Stage 03 — Cutting',
       title: 'Cutting',
       summary: 'CAD-assisted fabric utilization paired with controlled relaxation to protect dimensional stability.',
-      image: 'assets/images/facility/fabric-cutting.jpg',
-      alt: 'CAD-assisted fabric cutting at Mamta Enterprises',
+      image: 'assets/images/real/cutting-table-blue.jpg',
+      alt: 'Long fabric spreading and cutting table at Mamta Enterprises',
       points: [
         'Latest CAD software deployed to ensure maximum utilization of fabric and pattern accuracy.',
         'Fabric relaxation process with panel washing to arrest shrinkage and spiralling.'
@@ -897,7 +897,63 @@
   }
 
   /* ------------------------------------------------------------------------
-     12. GLOBAL HEADER, MOBILE MENU & SCROLL HAIRLINE
+     12. INTERACTIVE FACTORY FLOOR WALKTHROUGH REEL (HOME PAGE)
+     ------------------------------------------------------------------------ */
+  function initFactoryReel() {
+    const reel = document.getElementById('factory-reel');
+    if (!reel) return;
+
+    const slides = Array.from(reel.querySelectorAll('.reel-slide'));
+    const thumbs = Array.from(reel.querySelectorAll('.reel-thumb'));
+    const kickerEl = document.getElementById('reel-kicker');
+    const titleEl = document.getElementById('reel-title');
+    const prevBtn = document.getElementById('reel-prev');
+    const nextBtn = document.getElementById('reel-next');
+    const toggleBtn = document.getElementById('reel-toggle');
+
+    let index = 0;
+    let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = null;
+
+    function show(idx) {
+      index = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('is-active', i === index));
+      thumbs.forEach((t, i) => t.classList.toggle('is-active', i === index));
+      const active = slides[index];
+      if (kickerEl) kickerEl.textContent = active.dataset.kicker || '';
+      if (titleEl) titleEl.textContent = active.dataset.title || '';
+    }
+
+    function restart() {
+      clearInterval(timer);
+      if (playing) {
+        timer = setInterval(() => show(index + 1), 4500);
+      }
+      if (toggleBtn) toggleBtn.textContent = playing ? 'Pause' : 'Play';
+    }
+
+    thumbs.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        show(i);
+        restart();
+      });
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', () => { show(index - 1); restart(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { show(index + 1); restart(); });
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        playing = !playing;
+        restart();
+      });
+    }
+
+    show(0);
+    restart();
+  }
+
+  /* ------------------------------------------------------------------------
+     13. GLOBAL HEADER, MOBILE MENU & SCROLL HAIRLINE
      ------------------------------------------------------------------------ */
   function initGlobalChrome() {
     const header = document.getElementById('site-header');
@@ -935,6 +991,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initGlobalChrome();
     initHeroScrollChoreography();
+    initFactoryReel();
     initScrollEngine();
     initStickyManufacturingJourney();
     initLookbook3D();
